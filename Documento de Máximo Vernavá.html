@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090f1d"><meta name="description" content="Maxii Futures - escáner de señales Binance Futures">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<title>Maxii Futures</title>
+<style>
+:root{color-scheme:dark;--bg:#090f1d;--panel:#111b2d;--line:#26344b;--muted:#91a0b8;--blue:#60a5fa;--green:#35d39a;--red:#ff657a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#14233c 0,#090f1d 42%);font:15px system-ui,-apple-system,sans-serif;color:#eef4ff;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+main{max-width:760px;margin:auto;padding:18px 0 35px}.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.logo{width:46px;height:46px;border-radius:14px;background:#172e50;display:grid;place-items:center;color:#72b5ff;font-size:24px}.grow{flex:1}.sub,.muted{color:var(--muted);font-size:12px}.pill{border:1px solid #236b54;color:#6ce6b4;border-radius:30px;padding:5px 10px;font-size:11px}
+h1{font-size:19px;margin:0}h2{font-size:15px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.card{background:linear-gradient(145deg,#142139,#101a2b);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}.metric small{display:block;color:var(--muted);font-size:11px}.metric b{font-size:21px}.section{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px}.btn{border:0;border-radius:11px;padding:12px 14px;background:#2563eb;color:white;font-weight:700;font-size:14px}.btn.secondary{background:#26364e}.btn:disabled{opacity:.5}.actions{display:flex;gap:8px;flex-wrap:wrap}.status{font-size:12px;color:var(--muted);margin:10px 2px}.signal{border-left:4px solid var(--green)}.signal.short{border-left-color:var(--red)}.tag{font-size:11px;font-weight:800;padding:4px 8px;border-radius:7px;background:#123d32;color:#69e6b4}.tag.short{background:#451e2b;color:#ff91a0}.details{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}.details div{background:#0c1626;border-radius:9px;padding:9px}.details small{display:block;color:var(--muted);font-size:10px}.details b{font-size:13px;overflow-wrap:anywhere}.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.listrow{padding:11px 0;border-bottom:1px solid var(--line)}label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#0a1424;color:white;font-size:15px}.foot{font-size:11px;color:var(--muted);line-height:1.5;margin-top:18px}.empty{text-align:center;padding:25px;color:var(--muted)}.good{color:var(--green)}.bad{color:var(--red)}@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}.details{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body><main>
+<header class="top"><div class="logo">⌁</div><div class="grow"><h1>MAXII FUTURES</h1><div class="sub">Binance USDT-M · Signal Scanner</div></div><span class="pill">SOLO SEÑALES</span></header>
+<div class="grid">
+<div class="card metric"><small>Capital de referencia</small><b>10,53 USDT</b></div>
+<div class="card metric"><small>Apalancamiento de referencia</small><b>x20</b></div>
+<div class="card metric"><small>Temporalidad</small><b>5 minutos</b></div>
+<div class="card metric"><small>Riesgo teórico/señal</small><b>0,1053 USDT</b></div>
+</div>
+<div class="card">
+<div class="row"><h2>Escáner de mercado</h2><span id="connection" class="muted">Sin iniciar</span></div>
+<div class="actions"><button id="scan" class="btn">Analizar ahora</button><button id="notify" class="btn secondary">Activar alertas</button></div>
+<div id="status" class="status">Listo para conectar con datos públicos de Binance Futures.</div>
+</div>
+<div class="section"><h2>Pares monitorizados</h2><span class="muted">USDT-M · 5m</span></div>
+<div class="card" id="markets"><div class="empty">Todavía no hay datos. Tocá «Analizar ahora».</div></div>
+<div class="section"><h2>Últimas señales</h2><span class="muted" id="count">0 señales</span></div>
+<div id="signals"><div class="card empty">Las señales confirmadas aparecerán acá.</div></div>
+<div class="section"><h2>Configuración</h2></div>
+<div class="card">
+<label for="pairs">Pares separados por coma</label><input id="pairs" value="BTCUSDT,ETHUSDT,BNBUSDT">
+<label for="risk">Riesgo teórico por señal (%)</label><input id="risk" type="number" min="0.1" max="2" step="0.1" value="1">
+<label for="lev">Apalancamiento de referencia</label><input id="lev" type="number" min="1" max="125" value="20">
+<div class="actions" style="margin-top:12px"><button id="save" class="btn secondary">Guardar configuración</button></div>
+</div>
+<p class="foot">Las señales son informativas y no constituyen asesoramiento financiero. No se envían órdenes. El apalancamiento x20 aumenta mucho el riesgo de liquidación. El cálculo de riesgo es teórico y no incluye comisiones, funding, deslizamiento, precisión de cantidad ni mínimos de Binance. Verificá manualmente cada operación. El escáner funciona mientras esta página esté abierta; Android puede suspenderla en segundo plano. No se garantiza análisis continuo ni alertas con la app cerrada.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(x)=>Number(x).toLocaleString('en-US',{maximumFractionDigits:8});
+let history=JSON.parse(localStorage.getItem('mf_history')||'[]');
+let lastSignal=JSON.parse(localStorage.getItem('mf_last')||'{}');
+let running=false;
+function say(t){$('status').textContent=t}
+function save(){localStorage.setItem('mf_history',JSON.stringify(history.slice(0,30)));localStorage.setItem('mf_last',JSON.stringify(lastSignal));renderSignals()}
+function renderSignals(){
+ $('count').textContent=history.length+' señales';
+ $('signals').innerHTML=history.length?history.slice(0,15).map(s=>`<div class="card signal ${s.side==='SHORT'?'short':''}"><div class="row"><b>${s.symbol}</b><span class="tag ${s.side==='SHORT'?'short':''}">${s.side}</span></div><div class="details"><div><small>Entrada</small><b>${fmt(s.entry)}</b></div><div><small>Stop Loss</small><b>${fmt(s.sl)}</b></div><div><small>Take Profit 1</small><b>${fmt(s.tp1)}</b></div><div><small>Take Profit 2</small><b>${fmt(s.tp2)}</b></div></div><div class="muted" style="margin-top:9px">RSI ${s.rsi==null?'-':s.rsi.toFixed(1)} · ${new Date(s.time).toLocaleString()}</div></div>`).join(''):'<div class="card empty">Las señales confirmadas aparecerán acá.</div>';
+}
+function ema(a,n){let k=2/(n+1),v=a[0];return a.map((x,i)=>{if(i===0)return v;v=x*k+v*(1-k);return v})}
+function rsi(a,n=14){
+ let out=Array(a.length).fill(null);
+ if(a.length<=n)return out;
+ let g=0,l=0;
+ for(let i=1;i<=n;i++){const d=a[i]-a[i-1];g+=Math.max(d,0);l+=Math.max(-d,0)}
+ g/=n;l/=n;
+ out[n]=l===0?100:100-100/(1+g/l);
+ for(let i=n+1;i<a.length;i++){
+  const d=a[i]-a[i-1];
+  g=(g*(n-1)+Math.max(d,0))/n;
+  l=(l*(n-1)+Math.max(-d,0))/n;
+  out[i]=l===0?100:100-100/(1+g/l);
+ }
+ return out;
+}
+function atr(h,l,c,n=14){let vals=[];for(let i=1;i<c.length;i++)vals.push(Math.max(h[i]-l[i],Math.abs(h[i]-c[i-1]),Math.abs(l[i]-c[i-1])));let v=vals.slice(0,n).reduce((a,b)=>a+b,0)/n;for(let i=n;i<vals.length;i++)v=(v*(n-1)+vals[i])/n;return v}
+async function analyse(symbol){
+ const u=`https://fapi.binance.com/fapi/v1/klines?symbol=${encodeURIComponent(symbol)}&interval=5m&limit=100`;
+ const res=await fetch(u);if(!res.ok)throw Error(symbol+': HTTP '+res.status);
+ const raw=await res.json();if(!Array.isArray(raw)||raw.length<40)throw Error(symbol+': datos insuficientes');
+ const k=raw.slice(0,-1),c=k.map(x=>+x[4]),h=k.map(x=>+x[2]),l=k.map(x=>+x[3]);
+ const e9=ema(c,9),e21=ema(c,21),r=rsi(c),m12=ema(c,12),m26=ema(c,26),mac=m12.map((v,i)=>v-m26[i]),sig=ema(mac,9),i=c.length-1;
+ let side=null;
+ if(e9[i-1]<=e21[i-1]&&e9[i]>e21[i]&&r[i]>50&&r[i]<70&&mac[i]>sig[i])side='LONG';
+ if(e9[i-1]>=e21[i-1]&&e9[i]<e21[i]&&r[i]<50&&r[i]>30&&mac[i]<sig[i])side='SHORT';
+ const a=atr(h,l,c),entry=c[i],dist=a*1.5;
+ return {symbol,price:entry,rsi:r[i],ema9:e9[i],ema21:e21[i],side,atr:a,dist,candle:k[i][0]};
+}
+function addSignal(x){
+ if(!x.side||lastSignal[x.symbol]===x.candle)return;
+ const entry=x.price,d=x.dist,sl=x.side==='LONG'?entry-d:entry+d,tp1=x.side==='LONG'?entry+d:entry-d,tp2=x.side==='LONG'?entry+2*d:entry-2*d;
+ const s={symbol:x.symbol,side:x.side,entry,sl,tp1,tp2,rsi:x.rsi,time:Date.now()};
+ history.unshift(s);lastSignal[x.symbol]=x.candle;save();
+ if('Notification'in window&&Notification.permission==='granted')new Notification(`Maxii Futures · ${s.side}`,{body:`${s.symbol} Entrada ${fmt(entry)} · SL ${fmt(sl)} · TP1 ${fmt(tp1)}`});
+}
+async function scan(){
+ if(running)return;running=true;$('scan').disabled=true;$('connection').textContent='Conectando…';say('Consultando velas cerradas de Binance Futures…');
+ const pairs=$('pairs').value.toUpperCase().split(',').map(x=>x.trim()).filter(Boolean);
+ let rows=[];
+ for(const p of pairs){try{let x=await analyse(p);rows.push(x);addSignal(x)}catch(e){rows.push({symbol:p,error:e.message})}}
+ $('markets').innerHTML=rows.map(x=>`<div class="listrow row"><div><b>${x.symbol}</b><div class="muted">${x.error?'Error de consulta':`RSI ${x.rsi==null?'-':x.rsi.toFixed(1)} · EMA9 ${fmt(x.ema9)}`}</div></div><div style="text-align:right">${x.error?'<span class="bad">ERROR</span>':x.side?`<span class="tag ${x.side==='SHORT'?'short':''}">${x.side}</span>`:'<span class="muted">ESPERANDO</span>'}<div class="muted">${x.price?fmt(x.price):''}</div></div></div>`).join('');
+ const errors=rows.filter(x=>x.error).length;$('connection').textContent=errors===rows.length?'Sin conexión':'Datos recibidos';say(`Análisis terminado: ${rows.length-errors}/${rows.length} pares consultados. Próxima revisión en 60 segundos.`);running=false;$('scan').disabled=false;
+}
+$('scan').addEventListener('click',scan);
+$('notify').addEventListener('click',async()=>{if(!('Notification'in window)){say('Este navegador no admite notificaciones.');return}let p=await Notification.requestPermission();say(p==='granted'?'Alertas habilitadas.':'Permiso de notificaciones no concedido.')});
+$('save').addEventListener('click',()=>{let r=+$('risk').value,l=+$('lev').value;if(r<.1||r>2||l<1||l>125){say('Revisá los valores de riesgo y apalancamiento.');return}localStorage.setItem('mf_pairs',$('pairs').value);localStorage.setItem('mf_risk',r);localStorage.setItem('mf_lev',l);say('Configuración guardada en este dispositivo.')});
+$('pairs').value=localStorage.getItem('mf_pairs')||$('pairs').value;$('risk').value=localStorage.getItem('mf_risk')||1;$('lev').value=localStorage.getItem('mf_lev')||20;
+renderSignals();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+scan();setInterval(scan,60000);
+</script></body></html>
