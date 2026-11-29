@@ -1,0 +1,38 @@
+MAXII FUTURES — versión inicial
+
+QUÉ HACE
+- Consulta velas públicas de Binance USDⓈ-M Futures.
+- Analiza BTCUSDT, ETHUSDT y BNBUSDT en temporalidad 5m.
+- Detecta cruces EMA 9/21 confirmados por RSI y MACD.
+- Calcula SL y objetivos usando ATR.
+- Guarda el historial localmente.
+- No ejecuta órdenes y no requiere API Key de Binance.
+
+IMPORTANTE
+- Esta versión es una PWA, no un APK nativo.
+- Para instalarla como app y usar service worker se necesita publicarla en HTTPS.
+- Las alertas locales solo se generan cuando la página está abierta y el escáner detecta una señal. No hay escaneo garantizado con la app cerrada.
+- La aplicación no debe considerarse un sistema de trading validado. Probar primero en simulación.
+- El capital 10.53 USDT y x20 son referencias visuales; el cálculo no valida mínimos de Binance ni margen disponible.
+- El endpoint público puede fallar por red, región, límites o cambios de API.
+
+PUBLICAR DESDE ANDROID CON GITHUB
+1. En Chrome, entrar a https://github.com y crear una cuenta o iniciar sesión.
+2. Crear un repositorio nuevo llamado maxii-futures. Elegir Public.
+3. Subir los cuatro archivos: index.html, manifest.json, sw.js, icon.svg.
+4. En Settings > Pages, elegir Deploy from a branch.
+5. Seleccionar branch main y carpeta /(root), guardar.
+6. Esperar la URL publicada, con formato https://USUARIO.github.io/maxii-futures/
+7. Abrir esa URL en Chrome Android.
+8. Menú ⋮ > Añadir a pantalla principal / Instalar aplicación.
+9. Abrir Maxii Futures y tocar Activar alertas.
+
+Si GitHub móvil no muestra la opción de subir varios archivos, usar el navegador en modo "Sitio para computadora" o subirlos individualmente.
+
+PRUEBA
+- Abrir la app y tocar Analizar ahora.
+- Si no aparecen precios, revisar conexión y URL pública.
+- Una señal solo aparece cuando se cumplen todas las condiciones del cruce en una vela cerrada; puede pasar mucho tiempo sin señales.
+
+SEGURIDAD
+No hay que introducir contraseña ni API Key de Binance. Nunca habilitar permisos de trading o retiros para esta app.
