@@ -50,7 +50,25 @@ function renderSignals(){
  $('signals').innerHTML=history.length?history.slice(0,15).map(s=>`<div class="card signal ${s.side==='SHORT'?'short':''}"><div class="row"><b>${s.symbol}</b><span class="tag ${s.side==='SHORT'?'short':''}">${s.side}</span></div><div class="details"><div><small>Entrada</small><b>${fmt(s.entry)}</b></div><div><small>Stop Loss</small><b>${fmt(s.sl)}</b></div><div><small>Take Profit 1</small><b>${fmt(s.tp1)}</b></div><div><small>Take Profit 2</small><b>${fmt(s.tp2)}</b></div></div><div class="muted" style="margin-top:9px">RSI ${s.rsi.toFixed(1)} · ${new Date(s.time).toLocaleString()}</div></div>`).join(''):'<div class="card empty">Las señales confirmadas aparecerán acá.</div>';
 }
 function ema(a,n){let k=2/(n+1),v=a[0];return a.map((x,i)=>{if(i===0)return v;v=x*k+v*(1-k);return v})}
-function rsi(a,n=14){let g=0,l=0;for(let i=1;i<=n;i++){let d=a[i]-a[i-1];g+=Math.max(d,0);l+=Math.max(-d,0)}g/=n;l/=n;let out=Array(n).fill(null);for(let i=n+1;i<a.length;i++){let d=a[i]-a[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n;out.push(l===0?100:100-100/(1+g/l))}return out}
+function rsi(a,n=function rsi(a,n=14){
+ let g=0,l=0;
+ for(let i=1;i<=n;i++){
+  let d=a[i]-a[i-1];
+  g+=Math.max(d,0);
+  l+=Math.max(-d,0);
+ }
+ g/=n;
+ l/=n;
+ let out=Array(a.length).fill(null);
+ out[n]=l===0?100:100-100/(1+g/l);
+ for(let i=n+1;i<a.length;i++){
+  let d=a[i]-a[i-1];
+  g=(g*(n-1)+Math.max(d,0))/n;
+  l=(l*(n-1)+Math.max(-d,0))/n;
+  out[i]=l===0?100:100-100/(1+g/l);
+ }
+ return out;
+}){let g=0,l=0;for(let i=1;i<=n;i++){let d=a[i]-a[i-1];g+=Math.max(d,0);l+=Math.max(-d,0)}g/=n;l/=n;let out=Array(n).fill(null);for(let i=n+1;i<a.length;i++){let d=a[i]-a[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n;out.push(l===0?100:100-100/(1+g/l))}return out}
 function atr(h,l,c,n=14){let vals=[];for(let i=1;i<c.length;i++)vals.push(Math.max(h[i]-l[i],Math.abs(h[i]-c[i-1]),Math.abs(l[i]-c[i-1])));let v=vals.slice(0,n).reduce((a,b)=>a+b,0)/n;for(let i=n;i<vals.length;i++)v=(v*(n-1)+vals[i])/n;return v}
 async function analyse(symbol){
  const u=`https://fapi.binance.com/fapi/v1/klines?symbol=${encodeURIComponent(symbol)}&interval=5m&limit=100`;
